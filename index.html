@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WORLD OF ARACHNIDA | Biological Research Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --gold: #FFCC00;
+            --gold-dim: rgba(255,204,0,0.15);
+            --bg: rgba(3, 5, 3, 0.92);
+            --glass: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #F0F0F0;
+            --radius: 20px;
+            --tab-h: 64px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            height: 100%;
+            overscroll-behavior: none;
+        }
+
+        body {
+            background: url('https://i.pinimg.com/736x/f1/c6/8a/f1c68a8b419e33f41934fa94d8012aae.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text);
+            font-family: 'Montserrat', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 30%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.92) 100%);
+            z-index: -1;
+        }
+
+        /* ── HEADER ── */
+        header {
+            padding: clamp(40px, 8vw, 80px) 20px clamp(24px, 5vw, 48px);
+            text-align: center;
+            position: relative;
+        }
+
+        .header-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: clamp(2.4rem, 14vw, 5.5rem);
+            color: var(--gold);
+            letter-spacing: clamp(8px, 4vw, 22px);
+            text-transform: uppercase;
+            text-shadow: 0 0 60px rgba(255,204,0,0.25), 0 8px 32px rgba(0,0,0,0.9);
+            line-height: 1;
+        }
+
+        .subtitle {
+            font-size: clamp(0.6rem, 2.5vw, 0.8rem);
+            letter-spacing: clamp(4px, 3vw, 12px);
+            opacity: 0.55;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+
+        .header-rule {
+            width: 60px;
+            height: 1px;
+            background: var(--gold);
+            opacity: 0.4;
+            margin-top: 12px;
+        }
+
+        /* ── MAIN SCROLL CONTAINER ── */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 16px 120px;
+        }
+
+        /* ── FEATURE TABS: horizontal scroll on mobile ── */
+        .tabs-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .tabs-wrapper::after {
+            content: '';
+            position: absolute;
+            right: 0; top: 0; bottom: 0;
+            width: 40px;
+            background: linear-gradient(to right, transparent, rgba(3,5,3,0.8));
+            pointer-events: none;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .feature-grid {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+        }
+
+        .feature-grid::-webkit-scrollbar { display: none; }
+
+        .feature-card {
+            flex: 0 0 auto;
+            scroll-snap-align: start;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 14px 22px;
+            border-radius: 50px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+            text-transform: uppercase;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            white-space: nowrap;
+            backdrop-filter: blur(12px);
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .feature-card:active { transform: scale(0.95); }
+        .feature-card:hover { border-color: var(--gold); background: var(--gold-dim); }
+        .feature-card.active {
+            background: var(--gold);
+            color: #000;
+            border-color: var(--gold);
+            box-shadow: 0 8px 28px rgba(255,204,0,0.35);
+        }
+
+        /* ── DETAIL PANEL ── */
+        #detail-panel {
+            background: rgba(8, 12, 8, 0.75);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: clamp(24px, 5vw, 48px);
+            display: flex;
+            gap: clamp(24px, 5vw, 50px);
+            align-items: center;
+            backdrop-filter: blur(28px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+            transition: min-height 0.3s ease;
+        }
+
+        /* Stack on mobile */
+        @media (max-width: 700px) {
+            #detail-panel {
+                flex-direction: column;
+                padding: 24px;
+            }
+        }
+
+        .detail-img-wrap {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .detail-img {
+            width: 100%;
+            max-height: clamp(200px, 40vw, 380px);
+            object-fit: cover;
+            background: rgba(0,0,0,0.4);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            display: block;
+        }
+
+        .detail-text { flex: 1; min-width: 0; }
+
+        .detail-text h2 {
+            font-family: 'Crimson Pro', serif;
+            font-size: clamp(1.8rem, 6vw, 3rem);
+            color: var(--gold);
+            margin-bottom: 14px;
+            line-height: 1.1;
+        }
+
+        .detail-text p {
+            font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+            opacity: 0.85;
+            margin-bottom: 28px;
+            font-weight: 300;
+        }
+
+        .google-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 28px;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            touch-action: manipulation;
+        }
+
+        .google-btn:hover, .google-btn:active {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 24px rgba(255,204,0,0.4);
+        }
+
+        /* ── SWIPEABLE IMAGE GALLERY ── */
+        .gallery-section { margin-top: 48px; }
+
+        .gallery-label {
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0.45;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .gallery-track-outer {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius);
+        }
+
+        .gallery-track {
+            display: flex;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform;
+            touch-action: pan-y;
+        }
+
+        .gallery-slide {
+            flex: 0 0 100%;
+            position: relative;
+        }
+
+        .gallery-slide img {
+            width: 100%;
+            height: clamp(200px, 50vw, 340px);
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius);
+        }
+
+        .gallery-caption {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 30px 20px 16px;
+            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);
+            border-radius: 0 0 var(--radius) var(--radius);
+            font-size: 0.7rem;
+            color: var(--gold);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .gallery-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .dot.active {
+            background: var(--gold);
+            width: 20px;
+            border-radius: 3px;
+        }
+
+        .gallery-arrows {
+            display: flex;
+            justify-content: space-between;
+            position: absolute;
+            top: 50%; left: 0; right: 0;
+            transform: translateY(-50%);
+            pointer-events: none;
+            padding: 0 12px;
+        }
+
+        .arrow-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: white;
+            font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            pointer-events: all;
+            backdrop-filter: blur(8px);
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .arrow-btn:active { background: rgba(255,204,0,0.3); border-color: var(--gold); }
+
+        /* ── TRIVIA: ACCORDION on mobile ── */
+        .trivia-section {
+            margin-top: 60px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            background: rgba(5, 8, 5, 0.8);
+        }
+
+        .trivia-header {
+            text-align: center;
+            padding: 36px 20px 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .trivia-header h2 {
+            font-family: 'Crimson Pro', serif;
+            font-size: clamp(1.6rem, 6vw, 2.6rem);
+            color: var(--gold);
+            letter-spacing: clamp(4px, 2vw, 10px);
+        }
+
+        .trivia-item {
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .trivia-item:last-child { border-bottom: none; }
+
+        .trivia-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            background: none;
+            border: none;
+            color: var(--gold);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.82rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-align: left;
+            touch-action: manipulation;
+            transition: background 0.2s;
+        }
+
+        .trivia-toggle:active { background: rgba(255,204,0,0.06); }
+
+        .trivia-icon {
+            font-size: 1.2rem;
+            color: var(--gold);
+            transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
+
+        .trivia-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), padding 0.3s;
+            padding: 0 24px;
+        }
+
+        .trivia-body-inner {
+            padding-bottom: 20px;
+            font-size: 0.9rem;
+            opacity: 0.82;
+            font-weight: 300;
+            line-height: 1.7;
+        }
+
+        .trivia-item.open .trivia-icon { transform: rotate(45deg); }
+
+        /* ── BOTTOM NAV (mobile-only) ── */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(5,8,5,0.92);
+            border-top: 1px solid var(--border);
+            backdrop-filter: blur(24px);
+            z-index: 100;
+            padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+            gap: 4px;
+        }
+
+        @media (max-width: 700px) {
+            .bottom-nav { display: flex; }
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 4px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            touch-action: manipulation;
+            border: none;
+            background: none;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.58rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+        }
+
+        .nav-item .nav-icon { font-size: 1.4rem; transition: all 0.3s; }
+        .nav-item.active { color: var(--gold); }
+        .nav-item.active .nav-icon { transform: scale(1.2); }
+        .nav-item:active { background: rgba(255,204,0,0.08); }
+
+        /* ── SCROLL PROGRESS ── */
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 2px;
+            background: linear-gradient(to right, var(--gold), rgba(255,204,0,0.4));
+            z-index: 200;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* Desktop layout: 2-col trivia grid */
+        @media (min-width: 701px) {
+            .trivia-section { background: transparent; border: none; }
+            .trivia-header { border-bottom: none; padding-bottom: 0; }
+            .trivia-items-wrap {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+                padding: 28px;
+            }
+            .trivia-item {
+                border: 1px solid var(--border);
+                border-left: 3px solid var(--gold);
+                border-radius: 14px;
+                border-bottom: 1px solid var(--border);
+                background: rgba(255,255,255,0.03);
+                overflow: visible;
+            }
+            .trivia-toggle { pointer-events: none; }
+            .trivia-icon { display: none; }
+            .trivia-body { max-height: 999px !important; padding: 0 24px !important; }
+        }
+
+        @media (max-width: 700px) {
+            .trivia-items-wrap { display: block; }
+        }
+
+        /* pull-to-reveal hint */
+        .swipe-hint {
+            text-align: center;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            opacity: 0.35;
+            text-transform: uppercase;
+            margin-top: 10px;
+            display: none;
+        }
+
+        @media (max-width: 700px) { .swipe-hint { display: block; } }
+    </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<header>
+    <div class="header-inner">
+        <h1>ARACHNIDA</h1>
+        <div class="subtitle">Biological Research Hub</div>
+        <div class="header-rule"></div>
+    </div>
+</header>
+
+<div class="container" id="top">
+
+    <!-- TABS -->
+    <div class="tabs-wrapper">
+        <div class="feature-grid" id="tabBar">
+            <div class="feature-card active" data-key="anatomy" onclick="showDetail('anatomy', this)">Internal Anatomy</div>
+            <div class="feature-card" data-key="silk" onclick="showDetail('silk', this)">The Silk Matrix</div>
+            <div class="feature-card" data-key="breath" onclick="showDetail('breath', this)">Book Lungs</div>
+            <div class="feature-card" data-key="lifestyle" onclick="showDetail('lifestyle', this)">Trophic Behavior</div>
+        </div>
+    </div>
+
+    <!-- DETAIL PANEL -->
+    <div id="detail-panel"></div>
+
+    <!-- SWIPEABLE GALLERY -->
+    <div class="gallery-section" id="gallery">
+        <div class="gallery-label">Visual Evidence</div>
+        <div class="gallery-track-outer">
+            <div class="gallery-track" id="galleryTrack">
+                <div class="gallery-slide">
+                    <img src="https://cdn.sci.news/images/enlarge11/image_12947e-Douglassarachne-acanthopoda.jpg" alt="Arachnid Fossil" loading="lazy">
+                    <div class="gallery-caption">Figure A: 380M Year Fossil Record</div>
+                </div>
+                <div class="gallery-slide">
+                    <img src="https://cdn.britannica.com/12/54612-050-6F7F8352/organization-spider.jpg" alt="Internal Anatomy" loading="lazy">
+                    <div class="gallery-caption">Figure B: Internal Biological Systems</div>
+                </div>
+                <div class="gallery-slide">
+                    <img src="https://matrixni.org/wp-content/uploads/2015/05/spider-386427_1280.jpg" alt="Spider Silk" loading="lazy">
+                    <div class="gallery-caption">Figure C: Silk Matrix Structure</div>
+                </div>
+                <div class="gallery-slide">
+                    <img src="https://cdn.britannica.com/14/55014-050-99FFE87D/section-book-lung.jpg" alt="Book Lung" loading="lazy">
+                    <div class="gallery-caption">Figure D: Book Lung Cross-Section</div>
+                </div>
+            </div>
+            <div class="gallery-arrows">
+                <button class="arrow-btn" id="prevBtn" aria-label="Previous">&#8592;</button>
+                <button class="arrow-btn" id="nextBtn" aria-label="Next">&#8594;</button>
+            </div>
+        </div>
+        <div class="gallery-dots" id="galleryDots"></div>
+        <div class="swipe-hint">← Swipe to explore →</div>
+    </div>
+
+    <!-- TRIVIA ACCORDION -->
+    <section class="trivia-section" id="trivia">
+        <div class="trivia-header">
+            <h2>Scientific Trivia</h2>
+        </div>
+        <div class="trivia-items-wrap" id="triviaWrap"></div>
+    </section>
+
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-section="top" onclick="navTo('top', this)">
+        <span class="nav-icon">🕷️</span>Overview
+    </button>
+    <button class="nav-item" data-section="gallery" onclick="navTo('gallery', this)">
+        <span class="nav-icon">🔬</span>Gallery
+    </button>
+    <button class="nav-item" data-section="trivia" onclick="navTo('trivia', this)">
+        <span class="nav-icon">📚</span>Trivia
+    </button>
+</nav>
+
+<script>
+/* ─── DATA ─── */
+const studyData = {
+    anatomy: {
+        title: "Internal Anatomy",
+        img: "https://cdn.britannica.com/12/54612-050-6F7F8352/organization-spider.jpg",
+        desc: "Arachnids possess a distinct internal structure including a brain, heart, and complex digestive system. Their segmentation into a prosoma and opisthosoma is a defining biological marker.",
+        link: "https://www.google.com/search?tbm=isch&q=Arachnid+internal+anatomy+diagram"
+    },
+    silk: {
+        title: "The Silk Matrix",
+        img: "https://matrixni.org/wp-content/uploads/2015/05/spider-386427_1280.jpg",
+        desc: "Spider silk is a protein fiber of extraordinary strength—spun for webs, egg sacs, and even ballooning travel. Its tensile strength rivals steel at a fraction of the weight.",
+        link: "https://www.google.com/search?tbm=isch&q=Spider+silk+structure"
+    },
+    breath: {
+        title: "Book Lungs",
+        img: "https://cdn.britannica.com/14/55014-050-99FFE87D/section-book-lung.jpg",
+        desc: "Most arachnids breathe via book lungs: stacked lamellae enabling efficient gas exchange. This adaptation was pivotal for the transition from sea to land 380 million years ago.",
+        link: "https://www.google.com/search?tbm=isch&q=arachnid+book+lungs"
+    },
+    lifestyle: {
+        title: "Trophic Behavior",
+        img: "https://www.thoughtco.com/thmb/xkhAbiBB5-JGAxtgQiDK6PhfYis=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/GettyImages-1023421352-5c510f8f4cedfd0001ddb76c.jpg",
+        desc: "From the ambush tactics of scorpions to the parasitism of ticks, arachnids occupy every predatory niche—carnivores and scavengers shaping ecosystems worldwide.",
+        link: "https://www.google.com/search?tbm=isch&q=Arachnid+predatory+behavior"
+    }
+};
+
+const triviaData = [
+    { title: "Ancient Origins", body: "Arachnids were among the first animals to colonize land, with fossil records extending more than 380 million years into the past." },
+    { title: "Global Reach", body: "Over 50,000 spider species have been formally identified, alongside thousands of mites, ticks, scorpions, and other arachnid relatives." },
+    { title: "Material Strength", body: "Spider silk ranks among the most durable natural materials known—pound for pound, stronger than high-grade steel." },
+    { title: "Venom Misconception", body: "While virtually all spiders are venomous, fewer than 0.2% produce venom capable of harming humans under normal circumstances." },
+    { title: "Diving Bell Spider", body: "The water spider Argyroneta aquatica survives entirely underwater by constructing a silk bubble filled with air—a natural diving bell." }
+];
+
+/* ─── DETAIL PANEL ─── */
+function showDetail(key, el) {
+    const panel = document.getElementById('detail-panel');
+    const item = studyData[key];
+
+    document.querySelectorAll('.feature-card').forEach(c => c.classList.remove('active'));
+    (el || document.querySelector(`[data-key="${key}"]`)).classList.add('active');
+
+    const doUpdate = () => {
+        panel.innerHTML = `
+            <div class="detail-img-wrap">
+                <img src="${item.img}" class="detail-img" alt="${item.title}" loading="lazy">
+            </div>
+            <div class="detail-text">
+                <h2>${item.title}</h2>
+                <p>${item.desc}</p>
+                <a href="${item.link}" target="_blank" rel="noopener" class="google-btn">
+                    Explore Research ↗
+                </a>
+            </div>
+        `;
+        gsap.fromTo(panel, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" });
+    };
+
+    if (panel.innerHTML) {
+        gsap.to(panel, { opacity: 0, y: -8, duration: 0.22, onComplete: doUpdate });
+    } else {
+        doUpdate();
+    }
+}
+
+/* ─── GALLERY ─── */
+let galleryIndex = 0;
+const slides = document.querySelectorAll('.gallery-slide');
+const track = document.getElementById('galleryTrack');
+const dotsEl = document.getElementById('galleryDots');
+
+slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goSlide(i);
+    dotsEl.appendChild(d);
+});
+
+function goSlide(n) {
+    galleryIndex = (n + slides.length) % slides.length;
+    track.style.transform = `translateX(-${galleryIndex * 100}%)`;
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === galleryIndex));
+}
+
+document.getElementById('prevBtn').onclick = () => goSlide(galleryIndex - 1);
+document.getElementById('nextBtn').onclick = () => goSlide(galleryIndex + 1);
+
+// Touch swipe for gallery
+let touchStartX = 0;
+track.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+track.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40) goSlide(galleryIndex + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
+// Auto-advance gallery
+setInterval(() => goSlide(galleryIndex + 1), 5000);
+
+/* ─── TRIVIA ACCORDION ─── */
+const triviaWrap = document.getElementById('triviaWrap');
+triviaData.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'trivia-item';
+    div.innerHTML = `
+        <button class="trivia-toggle" onclick="toggleTrivia(this, ${i})" aria-expanded="false">
+            ${t.title}
+            <span class="trivia-icon">+</span>
+        </button>
+        <div class="trivia-body" id="tbody-${i}">
+            <div class="trivia-body-inner">${t.body}</div>
+        </div>
+    `;
+    triviaWrap.appendChild(div);
+});
+
+function toggleTrivia(btn, i) {
+    const item = btn.closest('.trivia-item');
+    const body = document.getElementById(`tbody-${i}`);
+    const isOpen = item.classList.contains('open');
+
+    // close all
+    document.querySelectorAll('.trivia-item.open').forEach(el => {
+        el.classList.remove('open');
+        el.querySelector('.trivia-body').style.maxHeight = '0';
+        el.querySelector('.trivia-body').style.padding = '0 24px';
+        el.querySelector('.trivia-toggle').setAttribute('aria-expanded', 'false');
+    });
+
+    if (!isOpen) {
+        item.classList.add('open');
+        body.style.maxHeight = body.scrollHeight + 'px';
+        body.style.padding = '0 24px';
+        btn.setAttribute('aria-expanded', 'true');
+    }
+}
+
+/* ─── BOTTOM NAV ─── */
+function navTo(id, el) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+}
+
+// Sync bottom nav with scroll position
+const sections = [
+    { id: 'top', el: document.getElementById('top') },
+    { id: 'gallery', el: document.getElementById('gallery') },
+    { id: 'trivia', el: document.getElementById('trivia') }
+];
+
+window.addEventListener('scroll', () => {
+    // progress bar
+    const prog = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+    document.getElementById('progress').style.width = prog + '%';
+
+    // nav highlight
+    let current = 'top';
+    sections.forEach(s => {
+        if (window.scrollY >= s.el.offsetTop - 120) current = s.id;
+    });
+    document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.toggle('active', n.dataset.section === current);
+    });
+}, { passive: true });
+
+/* ─── INIT ─── */
+showDetail('anatomy');
+</script>
+</body>
+</html>
